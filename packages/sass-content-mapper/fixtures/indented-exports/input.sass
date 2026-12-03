@@ -1,0 +1,15 @@
+$primary: #ff0000
+
+@value secondary: #00ff00
+
+@keyframes fade-in
+  from
+    opacity: 0
+  to
+    opacity: 1
+
+.button
+  animation: fade-in 1s
+
+:export
+  primary: $primary

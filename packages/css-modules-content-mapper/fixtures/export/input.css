@@ -1,0 +1,16 @@
+.red {
+  color: #ff0000;
+}
+
+:export {
+  primary: #ff0000;
+  /** The width of the sidebar. */
+  sidebar-width: 240px;
+  red: #ff0000;
+}
+
+@media print {
+  :export {
+    ignored: true;
+  }
+}

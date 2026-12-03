@@ -11,6 +11,7 @@ A [TypeScript](https://www.typescriptlang.org) content mapper for [Less](https:/
 
 - [Installation](#installation)
 - [Usage](#usage)
+- [Exports](#exports)
 - [Editor support](#editor-support)
 - [Options](#options)
 - [Less syntax](#less-syntax)
@@ -56,16 +57,31 @@ tsc --runExternalCode
 
 If your code uses undefined CSS module classes, this will show an error.
 
+## Exports
+
+The exported names follow those of
+[`postcss-modules`](https://github.com/madyankin/postcss-modules). All exports are typed as
+`string`.
+
+- Classes and IDs, except those marked as `:global`.
+- `@keyframes` names, except those marked as `:global`.
+- The keys of a top-level `:export` block.
+- Names defined or imported using `@value`.
+
+An `:export` block can be used to share Less variables with TypeScript.
+
 ## Editor support
 
 In addition to type checking, this content mapper also provides useful editor integrations. Each
 file is compiled with Less, and the source map is used to map classes back to your Less code.
 
-- _“Go to Definition”_ in a TypeScript file will take you to the matching Less class or ID. For a
-  generated class, such as `.block--modifier` from `&--modifier`, it takes you to the selector that
-  generated it.
-- Hovering an imported class in TypeScript will show the Less definitions.
-- Like TypeScript values, Less classes and IDs can be documented with JSDoc comments (`/**  */`).
+- _“Go to Definition”_ in a TypeScript file will take you to the matching Less class, ID, keyframes,
+  `:export` key, or `@value`. For a generated class, such as `.block--modifier` from `&--modifier`,
+  it takes you to the selector that generated it.
+- Hovering an imported name in TypeScript will show the Less definitions. For an `:export` key or a
+  `@value`, it shows the compiled value.
+- Like TypeScript values, Less exports can be documented with JSDoc comments (`/**  */`). In an
+  `:export` block, each key is documented separately.
 
 Classes from other files, for example from a mixin in an imported file, are typed, but _“Go to
 Definition”_ doesn’t work for them.

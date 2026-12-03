@@ -1,0 +1,8 @@
+$primary: #ff0000;
+
+@value primary: #{$primary};
+@value small, medium as md from "./breakpoints.css";
+
+.button {
+  color: primary;
+}

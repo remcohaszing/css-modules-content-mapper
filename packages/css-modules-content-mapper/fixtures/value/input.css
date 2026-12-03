@@ -1,0 +1,14 @@
+/** The primary color. */
+@value primary: #ff0000;
+@value secondary #00ff00;
+@value font-size: 16px;
+@value small, medium as md from "./breakpoints.css";
+@value (large, extra-large as xl) from "./breakpoints.css";
+@value breakpoints: "./breakpoints.css";
+@value invalid;
+
+.button {
+  color: primary;
+
+  @value nested: 1px;
+}

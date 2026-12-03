@@ -1,0 +1,22 @@
+$primary: #ff0000;
+$sidebar-width: 240px;
+
+.red {
+  color: $primary;
+}
+
+:export {
+  primary: $primary;
+  sidebar-width: $sidebar-width;
+}
+
+$sizes: (
+  small: 1px,
+  large: 2px
+);
+
+:export {
+  @each $name, $size in $sizes {
+    size-#{$name}: $size;
+  }
+}

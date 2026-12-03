@@ -1,0 +1,9 @@
+$primary: #ff0000;
+$key: primary;
+$name: secondary;
+
+:export {
+  #{$key}: $primary;
+}
+
+@value #{$name}: secondary;
