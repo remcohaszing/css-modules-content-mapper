@@ -1,5 +1,13 @@
 # css-modules-content-mapper
 
+## 0.5.0
+
+### Minor Changes
+
+- [#20](https://github.com/remcohaszing/css-modules-content-mapper/pull/20)
+  [`ae740f4`](https://github.com/remcohaszing/css-modules-content-mapper/commit/ae740f4290939262dfb4e543878e59a9ffff8203) -
+  Export `@keyframes` names, `:export` keys, and `@value` names.
+
 ## 0.4.0
 
 ### Minor Changes

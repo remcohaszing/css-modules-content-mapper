@@ -1,5 +1,19 @@
 # less-content-mapper
 
+## 0.3.0
+
+### Minor Changes
+
+- [#20](https://github.com/remcohaszing/css-modules-content-mapper/pull/20)
+  [`ae740f4`](https://github.com/remcohaszing/css-modules-content-mapper/commit/ae740f4290939262dfb4e543878e59a9ffff8203) -
+  Export `@keyframes` names, `:export` keys, and `@value` names.
+
+### Patch Changes
+
+- Updated dependencies
+  \[[`ae740f4`](https://github.com/remcohaszing/css-modules-content-mapper/commit/ae740f4290939262dfb4e543878e59a9ffff8203)]:
+  - css-modules-content-mapper\@0.5.0
+
 ## 0.2.0
 
 ### Minor Changes
