@@ -1,6 +1,7 @@
 /**
- * @import { Rule } from 'postcss'
+ * @import { AtRule, Container, Declaration, Rule } from 'postcss'
  * @import { ClassName, Identifier } from 'postcss-selector-parser'
+ * @import { Node as ValueNode } from 'postcss-value-parser'
  * @import {
  *   CloseProjectParams,
  *   InitializeResult,
@@ -23,6 +24,7 @@ import { name as isIdentifierName } from 'estree-util-is-identifier-name'
 import camelCase from 'lodash.camelcase'
 import safe from 'postcss-safe-parser'
 import parser from 'postcss-selector-parser'
+import valueParser from 'postcss-value-parser'
 import createReservedIdentifiers from 'reserved-identifiers'
 import {
   createMessageConnection,
@@ -183,8 +185,12 @@ const allowedLocalsConventions = /** @type {const} */ ([
  *   A source map from the content to the original content, if the content was compiled.
  * @property {(node: Rule, selector: ClassName | Identifier) => Location | undefined} locate
  *   Find the location of a class or id selector in the original content.
- * @property {(node: Rule) => Snippet | undefined} preview
- *   Get the original source text of a rule.
+ * @property {(node: AtRule | Declaration, index: number, name: string) =>
+ *   Location | undefined} locateName
+ *   Find the location of a name in the property of a declaration or in the params of an at-rule
+ *   in the original content. The index is where the name starts in the property or the params.
+ * @property {(node: AtRule | Rule) => Snippet | undefined} preview
+ *   Get the original source text of a rule or an at-rule that has a block.
  */
 
 /**
@@ -220,6 +226,11 @@ function createCssSource(content) {
         offset: node.rangeBy().start.offset + selector.sourceIndex + 1,
         length: selector.value.length
       }
+    },
+    locateName(node, index, name) {
+      const start =
+        node.type === 'atrule' ? 1 + node.name.length + (node.raws.afterName?.length ?? 0) : 0
+      return { offset: node.rangeBy().start.offset + start + index, length: name.length }
     },
     preview(node) {
       const { end, start } = node.rangeBy()
@@ -302,20 +313,20 @@ function createMappedSource(content, fileName, compiled) {
   }
 
   /**
-   * The original offset of each compiled rule. A rule is looked up once for its preview and once
+   * The original offset of each compiled node. A rule is looked up once for its preview and once
    * for each class in it, so the result is cached.
    *
-   * @type {Map<Rule, number | undefined>}
+   * @type {Map<AtRule | Declaration | Rule, number | undefined>}
    */
   const origins = new Map()
 
   /**
-   * Get the original offset of a compiled rule.
+   * Get the original offset of a compiled node.
    *
-   * @param {Rule} node
-   *   The compiled rule.
+   * @param {AtRule | Declaration | Rule} node
+   *   The compiled rule, at-rule, or declaration.
    * @returns {number | undefined}
-   *   The offset in the original content, or undefined if the rule comes from another file.
+   *   The offset in the original content, or undefined if the node comes from another file.
    */
   function getOrigin(node) {
     if (origins.has(node)) {
@@ -403,6 +414,54 @@ function createMappedSource(content, fileName, compiled) {
         return { offset: start, length: end - start }
       }
     },
+    locateName(node, index, name) {
+      const origin = getOrigin(node)
+      if (origin == null) {
+        return
+      }
+
+      // The source map points at the start of the node. The params of an at-rule follow its name.
+      let start = node.type === 'atrule' ? origin + 1 + node.name.length : origin
+      while (/\s/.test(content[start] ?? '')) {
+        start += 1
+      }
+
+      /**
+       * Check whether the name is at an offset in the original content.
+       *
+       * @param {number} offset
+       *   The offset to check.
+       * @returns {boolean}
+       *   Whether the name is at the offset.
+       */
+      function isNameAt(offset) {
+        return (
+          content.startsWith(name, offset) &&
+          !isIdentifierChar(content[offset - 1]) &&
+          !isIdentifierChar(content[offset + name.length])
+        )
+      }
+
+      // If the text before the name compiles to itself, the name is at the same position.
+      if (isNameAt(start + index)) {
+        return { offset: start + index, length: name.length }
+      }
+
+      // If the name is the first token, but it isn’t in the original content, it was generated, for
+      // example using `#{interpolation}`. Searching for it could match the value instead.
+      if (index === 0) {
+        const tokenEnd = syntax.findTokenEnd(content, start)
+        return tokenEnd > start ? { offset: start, length: tokenEnd - start } : undefined
+      }
+
+      // Otherwise the name may have moved, for example because whitespace was normalized.
+      const end = syntax.findSelectorEnd(content, origin)
+      for (let offset = start; offset < end; offset += 1) {
+        if (isNameAt(offset)) {
+          return { offset, length: name.length }
+        }
+      }
+    },
     preview(node) {
       const origin = getOrigin(node)
       if (origin == null) {
@@ -414,6 +473,157 @@ function createMappedSource(content, fileName, compiled) {
       return { start, end, text: content.slice(start, end) }
     }
   }
+}
+
+/**
+ * Check whether a node is an ICSS `:export` rule. These are only supported at the top level.
+ *
+ * @param {Container | undefined} node
+ *   The node to check.
+ * @returns {node is Rule}
+ *   Whether the node is an ICSS `:export` rule.
+ * @see https://github.com/css-modules/icss#export
+ */
+function isExportRule(node) {
+  return (
+    node?.type === 'rule' &&
+    /** @type {Rule} */ (node).selector === ':export' &&
+    node.parent?.type === 'root'
+  )
+}
+
+/**
+ * @typedef ExportedName
+ * @property {string} name
+ *   The exported name.
+ * @property {number} index
+ *   Where the name starts in the params of the at-rule.
+ */
+
+/**
+ * Get the name that a keyframes at-rule exports.
+ *
+ * A name written as a string isn’t exported, because `postcss-modules` keeps the quotes in the
+ * exported name.
+ *
+ * @param {string} params
+ *   The params of the at-rule.
+ * @returns {ExportedName | undefined}
+ *   The exported name, or undefined if the params aren’t a single local name, for example because
+ *   the keyframes are global or the name is a string.
+ * @see https://github.com/css-modules/postcss-modules-local-by-default/blob/v4.2.0/src/index.js#L575-L600
+ */
+function getKeyframesName(params) {
+  try {
+    const { nodes } = parser().astSync(params)
+    let node = nodes.length === 1 && nodes[0]?.nodes.length === 1 ? nodes[0].first : undefined
+    if (
+      node?.type === 'pseudo' &&
+      node.value === ':local' &&
+      node.nodes.length === 1 &&
+      node.first.nodes.length === 1
+    ) {
+      node = node.first.first
+    }
+
+    if (node?.type === 'tag') {
+      return { name: node.value, index: node.sourceIndex }
+    }
+  } catch {
+    // Fail silently. The name is not exposed.
+  }
+}
+
+/**
+ * @typedef ExportedValue
+ * @property {string} name
+ *   The exported name.
+ * @property {number} index
+ *   Where the name starts in the params of the at-rule.
+ * @property {string} params
+ *   The params of an at-rule that only exports this name, used to preview it.
+ */
+
+/**
+ * Get the names that a list of `@value` import aliases exports.
+ *
+ * @param {ValueNode[]} nodes
+ *   The nodes of the aliases, such as `a, b as c`.
+ * @param {string} path
+ *   The path the aliases are imported from, as written in the CSS.
+ * @returns {ExportedValue[]}
+ *   The exported names.
+ */
+function getValueImportNames(nodes, path) {
+  /** @type {ExportedValue[]} */
+  const names = []
+  let start = 0
+
+  for (let index = 0; index <= nodes.length; index += 1) {
+    const node = nodes[index]
+    if (node && (node.type !== 'div' || node.value !== ',')) {
+      continue
+    }
+
+    // An alias is either `name` or `name as alias`. The alias is what’s exported.
+    const nodesOfAlias = nodes.slice(start, index)
+    const [name, , as, , alias] = nodesOfAlias
+    const exported = as?.type === 'word' && as.value === 'as' ? alias : name
+    if (exported?.type === 'word' && /^[\w-]+$/.test(exported.value)) {
+      names.push({
+        name: exported.value,
+        index: exported.sourceIndex,
+        params: `${valueParser.stringify(nodesOfAlias).trim()} from ${path}`
+      })
+    }
+    start = index + 1
+  }
+
+  return names
+}
+
+/**
+ * Get the names that a CSS modules `@value` at-rule exports.
+ *
+ * @param {string} params
+ *   The params of the at-rule.
+ * @returns {ExportedValue[]}
+ *   The exported names.
+ * @see https://github.com/css-modules/postcss-modules-values/blob/v4.0.0/src/index.js#L5-L7
+ */
+function getValueNames(params) {
+  const { nodes } = valueParser(params)
+  const [first, ...rest] = nodes
+
+  // An import ends with `from` and a path, such as `a, b as c from "./values.css"`.
+  const [beforeFrom, from, afterFrom, path] = nodes.slice(-4)
+  if (
+    nodes.length > 4 &&
+    beforeFrom?.type === 'space' &&
+    from?.type === 'word' &&
+    from.value === 'from' &&
+    afterFrom?.type === 'space' &&
+    (path?.type === 'string' || path?.type === 'word')
+  ) {
+    const aliases = nodes.slice(0, -4)
+    // The aliases may be wrapped in parentheses.
+    return getValueImportNames(
+      aliases.length === 1 && first?.type === 'function' && !first.value ? first.nodes : aliases,
+      valueParser.stringify(path)
+    )
+  }
+
+  // A definition is a name and a value, such as `name: value`. The colon is optional.
+  if (
+    first?.type === 'word' &&
+    /^[\w-]+$/.test(first.value) &&
+    (rest[0]?.type === 'div' || rest[0]?.type === 'space') &&
+    rest.slice(1).some((node) => node.type !== 'space' && node.type !== 'comment')
+  ) {
+    return [{ name: first.value, index: first.sourceIndex, params }]
+  }
+
+  return []
 }
 
 /**
@@ -607,14 +817,125 @@ export function startMapper(adapter) {
       source.map ? { from: fileName, map: { prev: source.map } } : { from: fileName }
     )
 
+    /**
+     * Add an export, or extend it if a previous rule already exported the same name.
+     *
+     * @param {string} name
+     *   The exported name as written in the CSS.
+     * @param {string} doc
+     *   The documentation to show for this occurrence.
+     * @param {Snippet | undefined} snippet
+     *   The original source text that the documentation was made from, if known.
+     * @param {() => Location | undefined} locate
+     *   Find the location of the name in the original content. This is only called if the export
+     *   doesn’t have a location yet.
+     */
+    function addExport(name, doc, snippet, locate) {
+      let d = data.get(name)
+      if (!d) {
+        d = {
+          doc: '',
+          localNames: new Set(),
+          original: undefined,
+          snippets: []
+        }
+        data.set(name, d)
+      }
+
+      // Compiled nested rules repeat their parent selectors. If this rule is part of a rule that
+      // already documents this name, its comment and preview would be duplicates.
+      if (
+        !snippet ||
+        !d.snippets.some(({ end, start }) => start <= snippet.start && snippet.end <= end)
+      ) {
+        d.doc += doc
+        if (snippet) {
+          d.snippets.push(snippet)
+        }
+      }
+      d.original ??= locate()
+      collectLocalNames(project.localsConvention, name, d.localNames)
+    }
+
+    /**
+     * Find the location of a name in the params of an at-rule.
+     *
+     * @param {AtRule} node
+     *   The at-rule.
+     * @param {number} index
+     *   Where the name starts in the params.
+     * @param {string} name
+     *   The name to locate.
+     * @returns {Location | undefined}
+     *   The location in the original content.
+     */
+    function locateParam(node, index, name) {
+      // PostCSS only keeps the raw params if they differ from the original text, for example
+      // because they contain a comment. In that case the index doesn’t match the original text.
+      if (node.raws.params) {
+        return
+      }
+
+      return source.locateName(node, index, name)
+    }
+
     root.walk((node) => {
       switch (node.type) {
+        case 'atrule':
+          if (/keyframes$/i.test(node.name)) {
+            const keyframes = getKeyframesName(node.params)
+            if (keyframes) {
+              const snippet = source.preview(node)
+              addExport(
+                keyframes.name,
+                comment + (snippet == null ? '' : formatPreview(ext, snippet.text)),
+                snippet,
+                () => locateParam(node, keyframes.index, keyframes.name)
+              )
+            }
+            comment = ''
+          } else if (node.name.toLowerCase() === 'value') {
+            for (const { index, name, params } of getValueNames(node.params)) {
+              addExport(
+                name,
+                // Each name only previews its own alias, so a long import isn’t repeated for
+                // every name.
+                comment + formatPreview(ext, `@${node.name} ${params};`),
+                undefined,
+                () => locateParam(node, index, name)
+              )
+            }
+            comment = ''
+          }
+          break
         case 'comment':
-          if (node.text.startsWith('*')) {
+          // Comments inside `:export` are handled together with its declarations.
+          if (node.text.startsWith('*') && !isExportRule(node.parent)) {
             comment = ` ${node.text}\n`
           }
           break
         case 'rule': {
+          if (isExportRule(node)) {
+            comment = ''
+            for (const child of node.nodes) {
+              if (child.type === 'comment') {
+                if (child.text.startsWith('*')) {
+                  comment = ` ${child.text}\n`
+                }
+              } else if (child.type === 'decl') {
+                addExport(
+                  child.prop,
+                  comment + formatPreview(ext, `:export {\n  ${child};\n}`),
+                  undefined,
+                  () => source.locateName(child, 0, child.prop)
+                )
+                comment = ''
+              }
+            }
+            comment = ''
+            break
+          }
+
           const snippet = source.preview(node)
           const preview = snippet == null ? '' : formatPreview(ext, snippet.text)
 
@@ -646,31 +967,9 @@ export function startMapper(adapter) {
                 return
               }
 
-              let d = data.get(selector.value)
-              if (!d) {
-                d = {
-                  doc: '',
-                  localNames: new Set(),
-                  original: undefined,
-                  snippets: []
-                }
-                data.set(selector.value, d)
-              }
-
-              // Compiled nested rules repeat their parent selectors. If this rule is part of a rule
-              // that already documents this class, its comment and preview would be duplicates.
-              if (
-                !snippet ||
-                !d.snippets.some(({ end, start }) => start <= snippet.start && snippet.end <= end)
-              ) {
-                d.doc += comment
-                d.doc += preview
-                if (snippet) {
-                  d.snippets.push(snippet)
-                }
-              }
-              d.original ??= source.locate(node, selector)
-              collectLocalNames(project.localsConvention, selector.value, d.localNames)
+              addExport(selector.value, comment + preview, snippet, () =>
+                source.locate(node, selector)
+              )
             })
           })
 

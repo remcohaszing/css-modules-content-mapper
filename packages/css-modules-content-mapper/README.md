@@ -11,6 +11,7 @@ A [TypeScript](https://www.typescriptlang.org) content mapper for
 
 - [Installation](#installation)
 - [Usage](#usage)
+- [Exports](#exports)
 - [Editor support](#editor-support)
 - [Options](#options)
 - [CSS syntax](#css-syntax)
@@ -53,6 +54,17 @@ tsc --runExternalCode
 
 If your code uses undefined CSS module classes, this will show an error.
 
+## Exports
+
+The exported names follow those of
+[`postcss-modules`](https://github.com/madyankin/postcss-modules). All exports are typed as
+`string`.
+
+- Classes and IDs, except those marked as `:global`.
+- `@keyframes` names, except those marked as `:global`.
+- The keys of a top-level `:export` block.
+- Names defined or imported using `@value`.
+
 ## Editor support
 
 In addition to type checking, this content mapper also provides useful editor integrations. This
@@ -60,9 +72,11 @@ project uses [`postcss-safe-parser`](https://github.com/postcss/postcss-safe-par
 fault-tolerant CSS parser. That means it will work even if your CSS has syntax errors, for example
 while you are typing.
 
-- _“Go to Definition”_ in a TypeScript file will take you to the matching CSS class or ID.
-- Hovering an imported class in TypeScript will show the CSS definitions.
-- Like TypeScript values, CSS classes and IDs can be documented with JSDoc comments (`/**  */`).
+- _“Go to Definition”_ in a TypeScript file will take you to the matching CSS class, ID, keyframes,
+  `:export` key, or `@value`.
+- Hovering an imported name in TypeScript will show the CSS definitions.
+- Like TypeScript values, CSS exports can be documented with JSDoc comments (`/**  */`). In an
+  `:export` block, each key is documented separately.
 
 ## Options
 
