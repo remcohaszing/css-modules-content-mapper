@@ -7,5 +7,6 @@
       "disableThanks": true,
       "repo": "remcohaszing/css-modules-content-mapper"
     }
-  ]
+  ],
+  "stagedPublishing": true
 }
