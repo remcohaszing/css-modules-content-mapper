@@ -32,6 +32,9 @@
   },
   "typescript": {
     "contentMapper": {
+      "extensions": [
+        ".module.css"
+      ],
       "exec": [
         "node",
         "lib/content-mapper.js"

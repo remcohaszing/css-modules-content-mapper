@@ -40,7 +40,6 @@ In your `tsconfig.json`, add `less-content-mapper` to the `contentMappers` array
   "contentMappers": [
     {
       "package": "less-content-mapper",
-      "extensions": [".module.less"],
       "options": {
         // Optional options…
       }
@@ -48,6 +47,9 @@ In your `tsconfig.json`, add `less-content-mapper` to the `contentMappers` array
   ]
 }
 ```
+
+This maps `.module.less` files. To map other files, list them in `extensions`. TypeScript versions
+before 7.1 RC always need `extensions`.
 
 Now run `tsc` with the `--runExternalCode` flag.
 

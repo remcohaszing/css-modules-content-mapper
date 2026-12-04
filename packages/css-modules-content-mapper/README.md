@@ -37,7 +37,6 @@ In your `tsconfig.json`, add `css-modules-content-mapper` to the `contentMappers
   "contentMappers": [
     {
       "package": "css-modules-content-mapper",
-      "extensions": [".module.css"],
       "options": {
         // Optional options…
       }
@@ -45,6 +44,9 @@ In your `tsconfig.json`, add `css-modules-content-mapper` to the `contentMappers
   ]
 }
 ```
+
+This maps `.module.css` files. To map other files, list them in `extensions`. TypeScript versions
+before 7.1 RC always need `extensions`.
 
 Now run `tsc` with the `--runExternalCode` flag.
 
