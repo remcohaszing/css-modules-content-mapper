@@ -1,0 +1,16 @@
+$limit: tooltip;
+
+/** A card. */
+@scope (.card) to (.#{$limit} > *) {
+  :scope {
+    display: grid;
+  }
+}
+
+.button {
+  @scope (.icon) {
+    :scope {
+      color: currentColor;
+    }
+  }
+}

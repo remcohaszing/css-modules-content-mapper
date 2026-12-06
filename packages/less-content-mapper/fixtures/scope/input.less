@@ -1,0 +1,16 @@
+/** A card. */
+@scope (.card) to (.tooltip > *) {
+  :scope {
+    display: grid;
+  }
+}
+
+.button {
+  display: flex;
+
+  @scope (.icon) {
+    :scope {
+      color: currentColor;
+    }
+  }
+}

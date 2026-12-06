@@ -1,0 +1,45 @@
+/** A card. */
+@scope (.card) to (.tooltip > *) {
+  :scope {
+    display: grid;
+  }
+}
+
+@scope (#app, :global(.theme) .panel) to (:global .external) {
+  img {
+    border: 1px solid;
+  }
+}
+
+@scope to (.limit) {
+  p {
+    margin: 0;
+  }
+}
+
+@scope (.same) to (.same .inner) {
+  p {
+    color: red;
+  }
+}
+
+.button {
+  @scope (.icon) {
+    :scope {
+      color: currentColor;
+    }
+  }
+}
+
+/** Inline. */
+@scope {
+  .inline {
+    color: blue;
+  }
+}
+
+@scope (.invalid) (.prelude) {
+  p {
+    color: red;
+  }
+}
