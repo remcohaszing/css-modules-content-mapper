@@ -480,7 +480,7 @@ function createMappedSource(content, fileName, compiled) {
  *
  * @param {Container | undefined} node
  *   The node to check.
- * @returns {node is Rule}
+ * @returns {boolean}
  *   Whether the node is an ICSS `:export` rule.
  * @see https://github.com/css-modules/icss#export
  */
@@ -532,6 +532,115 @@ function getKeyframesName(params) {
   } catch {
     // Fail silently. The name is not exposed.
   }
+}
+
+/**
+ * @typedef ScopeSelector
+ * @property {string} selector
+ *   The selector list between the parentheses.
+ * @property {number} index
+ *   Where the selector list starts in the params of the at-rule.
+ */
+
+/**
+ * Get the selector lists in the prelude of a `@scope` at-rule: the scope root and the scope limit.
+ *
+ * The params are tokenized instead of split on `to`, because `to` may be part of a selector, such
+ * as `.tooltip`.
+ *
+ * @param {string} params
+ *   The params of the at-rule, such as `(.root) to (.limit)`.
+ * @returns {ScopeSelector[]}
+ *   The selector lists, or an empty array if the prelude is empty or invalid.
+ * @see https://drafts.csswg.org/css-cascade-6/#scope-syntax
+ */
+function getScopeSelectors(params) {
+  const nodes = valueParser(params).nodes.filter(
+    (node) => node.type !== 'space' && node.type !== 'comment'
+  )
+
+  /**
+   * Get the selector list of a node if it’s parenthesized.
+   *
+   * @param {ValueNode | undefined} node
+   *   The node to check.
+   * @returns {ScopeSelector | undefined}
+   *   The selector list without its parentheses, or undefined if the node isn’t parenthesized.
+   */
+  function toScopeSelector(node) {
+    if (node?.type === 'function' && !node.value && !node.unclosed) {
+      return {
+        selector: params.slice(node.sourceIndex + 1, node.sourceEndIndex - 1),
+        index: node.sourceIndex + 1
+      }
+    }
+  }
+
+  /** @type {ScopeSelector[]} */
+  const selectors = []
+  let index = 0
+
+  // The scope root is optional.
+  const root = toScopeSelector(nodes[index])
+  if (root) {
+    selectors.push(root)
+    index += 1
+  }
+
+  // The scope limit is optional too.
+  const to = nodes[index]
+  if (to?.type === 'word' && to.value.toLowerCase() === 'to') {
+    const limit = toScopeSelector(nodes[index + 1])
+    if (!limit) {
+      return []
+    }
+    selectors.push(limit)
+    index += 2
+  }
+
+  return index === nodes.length ? selectors : []
+}
+
+/**
+ * Get the class and id selectors that are local in a selector list.
+ *
+ * @param {string} selector
+ *   The selector list.
+ * @returns {(ClassName | Identifier)[]}
+ *   The local class and id selectors. Their source index is relative to the selector list.
+ * @throws {Error}
+ *   If the selector list can’t be parsed.
+ */
+function getLocalSelectors(selector) {
+  /** @type {(ClassName | Identifier)[]} */
+  const locals = []
+  let isGlobal = false
+
+  parser()
+    .astSync(selector)
+    .walk((node) => {
+      if (node.type === 'pseudo') {
+        if (node.value === ':global') {
+          if (node.nodes.length === 0) {
+            isGlobal = true
+          } else {
+            node.removeAll()
+          }
+        }
+
+        if (node.value === ':local' && node.nodes.length === 0) {
+          isGlobal = false
+        }
+
+        return
+      }
+
+      if (!isGlobal && (node.type === 'class' || node.type === 'id')) {
+        locals.push(node)
+      }
+    })
+
+  return locals
 }
 
 /**
@@ -906,6 +1015,36 @@ export function startMapper(adapter) {
               )
             }
             comment = ''
+          } else if (node.name.toLowerCase() === 'scope') {
+            // Only the prelude is previewed. The block may be long, and its rules are previewed
+            // on their own.
+            const doc = comment + formatPreview(ext, `@${node.name} ${node.params}`)
+            // The same name may be in the scope root and the scope limit.
+            const exported = new Set()
+            for (const { index, selector } of getScopeSelectors(node.params)) {
+              let locals
+              try {
+                locals = getLocalSelectors(selector)
+              } catch {
+                // Fail silently. The properties are not exposed.
+                continue
+              }
+
+              for (const local of locals) {
+                if (exported.has(local.value)) {
+                  continue
+                }
+                exported.add(local.value)
+                addExport(local.value, doc, undefined, () =>
+                  // Skip the `.` or `#` of the selector.
+                  locateParam(node, index + local.sourceIndex + 1, local.value)
+                )
+              }
+            }
+            // If the prelude exports nothing, the comment documents the first rule in the block.
+            if (exported.size > 0) {
+              comment = ''
+            }
           }
           break
         case 'comment':
@@ -939,42 +1078,12 @@ export function startMapper(adapter) {
           const snippet = source.preview(node)
           const preview = snippet == null ? '' : formatPreview(ext, snippet.text)
 
-          const selectorParser = parser((selectors) => {
-            let isGlobal = false
-
-            selectors.walk((selector) => {
-              if (selector.type === 'pseudo') {
-                if (selector.value === ':global') {
-                  if (selector.nodes.length === 0) {
-                    isGlobal = true
-                  } else {
-                    selector.removeAll()
-                  }
-                }
-
-                if (selector.value === ':local' && selector.nodes.length === 0) {
-                  isGlobal = false
-                }
-
-                return
-              }
-
-              if (isGlobal) {
-                return
-              }
-
-              if (selector.type !== 'class' && selector.type !== 'id') {
-                return
-              }
-
+          try {
+            for (const selector of getLocalSelectors(node.selector)) {
               addExport(selector.value, comment + preview, snippet, () =>
                 source.locate(node, selector)
               )
-            })
-          })
-
-          try {
-            selectorParser.processSync(node, {})
+            }
           } catch {
             // Fail silently. The properties are not exposed.
           }
