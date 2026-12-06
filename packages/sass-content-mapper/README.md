@@ -46,7 +46,6 @@ In your `tsconfig.json`, add `sass-content-mapper` to the `contentMappers` array
   "contentMappers": [
     {
       "package": "sass-content-mapper",
-      "extensions": [".module.scss", ".module.sass"],
       "options": {
         // Optional options…
       }
@@ -54,6 +53,9 @@ In your `tsconfig.json`, add `sass-content-mapper` to the `contentMappers` array
   ]
 }
 ```
+
+This maps `.module.scss` and `.module.sass` files. To map other files, list them in `extensions`.
+TypeScript versions before 7.1 RC always need `extensions`.
 
 Now run `tsc` with the `--runExternalCode` flag.
 

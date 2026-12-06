@@ -28,6 +28,10 @@
   ],
   "typescript": {
     "contentMapper": {
+      "extensions": [
+        ".module.scss",
+        ".module.sass"
+      ],
       "exec": [
         "node",
         "lib/content-mapper.js"

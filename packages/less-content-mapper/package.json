@@ -27,6 +27,9 @@
   ],
   "typescript": {
     "contentMapper": {
+      "extensions": [
+        ".module.less"
+      ],
       "exec": [
         "node",
         "lib/content-mapper.js"
