@@ -1,5 +1,5 @@
 {
-  "exclude": ["fixtures", "lib"],
+  "exclude": ["fixtures", "lib", "lsp-fixtures"],
   "references": [{ "path": "./tsconfig.build.json" }],
   "compilerOptions": {
     "module": "nodenext",
