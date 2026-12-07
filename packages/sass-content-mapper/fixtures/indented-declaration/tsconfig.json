@@ -6,8 +6,7 @@
   },
   "contentMappers": [
     {
-      "package": "sass-content-mapper",
-      "extensions": [".scss", ".sass"]
+      "package": "sass-content-mapper"
     }
   ]
 }

@@ -7,7 +7,6 @@
   "contentMappers": [
     {
       "package": "less-content-mapper",
-      "extensions": [".less"],
       "options": {
         "localsConvention": "camelCase"
       }

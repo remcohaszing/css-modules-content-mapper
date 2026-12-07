@@ -7,7 +7,6 @@
   "contentMappers": [
     {
       "package": "sass-content-mapper",
-      "extensions": [".scss", ".sass"],
       "options": {
         "localsConvention": "camelCase"
       }
