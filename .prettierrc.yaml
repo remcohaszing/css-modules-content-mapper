@@ -2,3 +2,8 @@ proseWrap: always
 semi: false
 singleQuote: true
 trailingComma: none
+overrides:
+  - files: ['.changeset/*.md', 'packages/*/CHANGELOG.md']
+    excludeFiles: '.changeset/README.md'
+    options:
+      proseWrap: never

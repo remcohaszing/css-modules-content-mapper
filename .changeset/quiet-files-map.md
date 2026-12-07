@@ -4,5 +4,4 @@
 'sass-content-mapper': minor
 ---
 
-Declare the default file extensions in the package manifest, so `extensions` can be omitted from
-`tsconfig.json`.
+Declare the default file extensions in the package manifest, so `extensions` can be omitted from `tsconfig.json`.
