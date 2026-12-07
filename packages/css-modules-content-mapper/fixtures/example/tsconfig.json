@@ -8,8 +8,7 @@
   },
   "contentMappers": [
     {
-      "package": "css-modules-content-mapper",
-      "extensions": [".module.css"]
+      "package": "css-modules-content-mapper"
     }
   ]
 }

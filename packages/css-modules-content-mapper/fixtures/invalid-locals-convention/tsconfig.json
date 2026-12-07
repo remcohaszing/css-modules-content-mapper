@@ -6,8 +6,7 @@
   },
   "contentMappers": [
     {
-      "package": "css-modules-content-mapper",
-      "extensions": [".css"],
+      "package": "css-modules-content-mapper",,
       "options": {
         "localsConvention": "kebabCase"
       }

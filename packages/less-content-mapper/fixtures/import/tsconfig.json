@@ -6,8 +6,7 @@
   },
   "contentMappers": [
     {
-      "package": "less-content-mapper",
-      "extensions": [".less"]
+      "package": "less-content-mapper"
     }
   ]
 }
