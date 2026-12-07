@@ -11,6 +11,7 @@ A [TypeScript](https://www.typescriptlang.org) content mapper for
 
 - [Installation](#installation)
 - [Usage](#usage)
+  - [File extensions](#file-extensions)
 - [Exports](#exports)
 - [Editor support](#editor-support)
 - [Options](#options)
@@ -45,8 +46,7 @@ In your `tsconfig.json`, add `css-modules-content-mapper` to the `contentMappers
 }
 ```
 
-This maps `.module.css` files. To map other files, list them in `extensions`. TypeScript versions
-before 7.1 RC always need `extensions`.
+This maps `.module.css` files. To map other files, see [File extensions](#file-extensions).
 
 Now run `tsc` with the `--runExternalCode` flag.
 
@@ -55,6 +55,29 @@ tsc --runExternalCode
 ```
 
 If your code uses undefined CSS module classes, this will show an error.
+
+### File extensions
+
+By default, this maps `.module.css` files. To map other files, set `extensions` in the
+`contentMappers` entry. This replaces the default, rather than adding to it.
+
+For example, if all your CSS files are CSS modules, map every `.css` file:
+
+```jsonc
+{
+  "contentMappers": [
+    {
+      "package": "css-modules-content-mapper",
+      "extensions": [".css"]
+    }
+  ]
+}
+```
+
+Extensions match the end of the file name, so `.css` also covers `.module.css` files.
+
+TypeScript 7.1 pre-releases before the RC, including 7.1 beta, don’t read the default, so they
+always need `extensions`.
 
 ## Exports
 
