@@ -6,7 +6,7 @@
   },
   "contentMappers": [
     {
-      "package": "sass-content-mapper",,
+      "package": "sass-content-mapper",
       "options": {
         "loadPaths": "vendor"
       }
