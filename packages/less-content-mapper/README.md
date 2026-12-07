@@ -11,6 +11,7 @@ A [TypeScript](https://www.typescriptlang.org) content mapper for [Less](https:/
 
 - [Installation](#installation)
 - [Usage](#usage)
+  - [File extensions](#file-extensions)
 - [Exports](#exports)
 - [Editor support](#editor-support)
 - [Options](#options)
@@ -48,8 +49,7 @@ In your `tsconfig.json`, add `less-content-mapper` to the `contentMappers` array
 }
 ```
 
-This maps `.module.less` files. To map other files, list them in `extensions`. TypeScript versions
-before 7.1 RC always need `extensions`.
+This maps `.module.less` files. To map other files, see [File extensions](#file-extensions).
 
 Now run `tsc` with the `--runExternalCode` flag.
 
@@ -58,6 +58,29 @@ tsc --runExternalCode
 ```
 
 If your code uses undefined CSS module classes, this will show an error.
+
+### File extensions
+
+By default, this maps `.module.less` files. To map other files, set `extensions` in the
+`contentMappers` entry. This replaces the default, rather than adding to it.
+
+For example, if all your Less files are CSS modules, map every `.less` file:
+
+```jsonc
+{
+  "contentMappers": [
+    {
+      "package": "less-content-mapper",
+      "extensions": [".less"]
+    }
+  ]
+}
+```
+
+Extensions match the end of the file name, so `.less` also covers `.module.less` files.
+
+TypeScript 7.1 pre-releases before the RC, including 7.1 beta, don’t read the default, so they
+always need `extensions`.
 
 ## Exports
 

@@ -11,6 +11,7 @@ A [TypeScript](https://www.typescriptlang.org) content mapper for [Sass](https:/
 
 - [Installation](#installation)
 - [Usage](#usage)
+  - [File extensions](#file-extensions)
 - [Exports](#exports)
 - [Editor support](#editor-support)
 - [Options](#options)
@@ -54,8 +55,8 @@ In your `tsconfig.json`, add `sass-content-mapper` to the `contentMappers` array
 }
 ```
 
-This maps `.module.scss` and `.module.sass` files. To map other files, list them in `extensions`.
-TypeScript versions before 7.1 RC always need `extensions`.
+This maps `.module.scss` and `.module.sass` files. To map other files, see
+[File extensions](#file-extensions).
 
 Now run `tsc` with the `--runExternalCode` flag.
 
@@ -64,6 +65,30 @@ tsc --runExternalCode
 ```
 
 If your code uses undefined CSS module classes, this will show an error.
+
+### File extensions
+
+By default, this maps `.module.scss` and `.module.sass` files. To map other files, set `extensions`
+in the `contentMappers` entry. This replaces the default, rather than adding to it.
+
+For example, if all your Sass files are CSS modules, map every `.scss` and `.sass` file:
+
+```jsonc
+{
+  "contentMappers": [
+    {
+      "package": "sass-content-mapper",
+      "extensions": [".scss", ".sass"]
+    }
+  ]
+}
+```
+
+Extensions match the end of the file name, so `.scss` and `.sass` also cover `.module.scss` and
+`.module.sass` files.
+
+TypeScript 7.1 pre-releases before the RC, including 7.1 beta, don’t read the default, so they
+always need `extensions`.
 
 ## Exports
 
