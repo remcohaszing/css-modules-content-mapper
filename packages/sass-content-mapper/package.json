@@ -1,6 +1,6 @@
 {
   "name": "sass-content-mapper",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "TypeScript content mapper for Sass CSS modules",
   "keywords": [
     "content-mapper",
@@ -44,7 +44,7 @@
     "test": "node --test"
   },
   "dependencies": {
-    "css-modules-content-mapper": "^0.5.0"
+    "css-modules-content-mapper": "^0.6.0"
   },
   "devDependencies": {
     "@types/node": "^26.0.0",

@@ -1,5 +1,17 @@
 # less-content-mapper
 
+## 0.4.0
+
+### Minor Changes
+
+- [#22](https://github.com/remcohaszing/css-modules-content-mapper/pull/22) [`c92f28c`](https://github.com/remcohaszing/css-modules-content-mapper/commit/c92f28c3477432e0ec59e55064c79cccff27e9ce) - Declare the default file extensions in the package manifest, so `extensions` can be omitted from `tsconfig.json`.
+
+### Patch Changes
+
+- [#24](https://github.com/remcohaszing/css-modules-content-mapper/pull/24) [`f7b21d9`](https://github.com/remcohaszing/css-modules-content-mapper/commit/f7b21d98a54ab0c996b0a6e1daf57616466f331a) - Export class and ID names from `@scope` preludes.
+- Updated dependencies \[[`c92f28c`](https://github.com/remcohaszing/css-modules-content-mapper/commit/c92f28c3477432e0ec59e55064c79cccff27e9ce), [`f7b21d9`](https://github.com/remcohaszing/css-modules-content-mapper/commit/f7b21d98a54ab0c996b0a6e1daf57616466f331a)]:
+  - css-modules-content-mapper\@0.6.0
+
 ## 0.3.0
 
 ### Minor Changes
