@@ -53,7 +53,10 @@ jobs:
     needs: select-mode
     runs-on: ubuntu-latest
     outputs:
+      extension: ${{steps.extension.outputs.publish}}
       pack-dir-artifact-id: ${{steps.pack.outputs.pack-dir-artifact-id}}
+    permissions:
+      contents: read
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -65,6 +68,25 @@ jobs:
         uses: changesets/action/pack@v2
         with:
           publish-plan-artifact-id: ${{needs.select-mode.outputs.publish-plan-artifact-id}}
+      - uses: actions/download-artifact@v8
+        with:
+          artifact-ids: ${{needs.select-mode.outputs.publish-plan-artifact-id}}
+          merge-multiple: true
+          path: changeset-publish-plan
+      - id: extension
+        run: |
+          publish=$(jq 'any(.plan[][]; .kind == "tag-only" and .name == "vscode-mdx")' changeset-publish-plan/publish-plan.json)
+          echo "publish=$publish" >> "$GITHUB_OUTPUT"
+      - if: steps.extension.outputs.publish == 'true'
+        run: |
+          mkdir -p "$RUNNER_TEMP/vscode-extension"
+          npx --workspace vscode-mdx vsce package --out "$RUNNER_TEMP/vscode-extension"
+      - if: steps.extension.outputs.publish == 'true'
+        uses: actions/upload-artifact@v7
+        with:
+          name: vscode-extension
+          overwrite: true
+          path: ${{runner.temp}}/vscode-extension/*.vsix
 
   publish:
     needs: pack
@@ -80,6 +102,8 @@ jobs:
           package-manager-cache: false
           registry-url: https://registry.npmjs.org
       - run: npm ci
+      - if: needs.pack.outputs.extension == 'true'
+        run: npx vsce publish --packagePath vscode-extension/*.vsix --skip-duplicate --oidc
       - uses: changesets/action/publish@v2
         with:
           pack-dir-artifact-id: ${{needs.pack.outputs.pack-dir-artifact-id}}
