@@ -1,0 +1,22 @@
+{
+  "settings": {
+    "chat.disableAIFeatures": true,
+    "editor.suggest.showWords": false,
+    "editor.wordBasedSuggestions": "off",
+    "git.openRepositoryInParentFolders": "never",
+    "js/ts.experimental.useTsgo": true,
+    "js/ts.tsdk.path": "../node_modules/@typescript/native/lib",
+    "js/ts.tsserver.tracing.enabled": true
+  },
+  "extensions": {
+    "recommendations": [
+      "andrewbranch.vscode-content-mapper-inspector",
+      "TypeScriptTeam.native-preview"
+    ]
+  },
+  "folders": [
+    { "path": "../packages/css-modules-content-mapper/fixtures" },
+    { "path": "../packages/less-content-mapper/fixtures" },
+    { "path": "../packages/sass-content-mapper/fixtures" }
+  ]
+}

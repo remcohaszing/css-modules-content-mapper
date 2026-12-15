@@ -1,0 +1,83 @@
+{
+  "name": "vscode-css-modules-content-mapper",
+  "publisher": "remcohaszing",
+  "displayName": "CSS Modules Content Mapper",
+  "private": true,
+  "version": "0.0.0",
+  "description": "TypeScript content mapper support for CSS modules",
+  "main": "./dist/extension.js",
+  "categories": [
+    "Programming Languages"
+  ],
+  "engines": {
+    "vscode": "^1.150.0"
+  },
+  "keywords": [
+    "content-mapper",
+    "css",
+    "css-modules",
+    "less",
+    "sass",
+    "scss",
+    "typescript"
+  ],
+  "homepage": "https://github.com/remcohaszing/css-modules-content-mapper#readme",
+  "bugs": {
+    "url": "https://github.com/remcohaszing/css-modules-content-mapper/issues"
+  },
+  "icon": "icon.png",
+  "galleryBanner": {
+    "color": "#639",
+    "theme": "dark"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/remcohaszing/css-modules-content-mapper.git",
+    "directory": "packages/vscode-css-modules-content-mapper"
+  },
+  "sponsor": {
+    "url": "https://github.com/sponsors/remcohaszing"
+  },
+  "license": "MIT",
+  "author": "Remco Haszing <remcohaszing@gmail.com>",
+  "contributors": [
+    "Brody McKee (https://github.com/mrmckeb)"
+  ],
+  "activationEvents": [
+    "onLanguage:css",
+    "onLanguage:javascript",
+    "onLanguage:javascriptreact",
+    "onLanguage:less",
+    "onLanguage:postcss",
+    "onLanguage:sass",
+    "onLanguage:scss",
+    "onLanguage:typescript",
+    "onLanguage:typescriptreact"
+  ],
+  "type": "module",
+  "files": [
+    "dist",
+    "icon.png",
+    "CHANGELOG.md",
+    "LICENSE.md",
+    "README.md"
+  ],
+  "vsce": {
+    "dependencies": false
+  },
+  "scripts": {
+    "test": "node --test",
+    "vscode:prepublish": "rolldown --config"
+  },
+  "extensionDependencies": [
+    "TypeScriptTeam.native-preview"
+  ],
+  "devDependencies": {
+    "@types/node": "^26.0.0",
+    "@types/vscode": "^1.0.0",
+    "css-modules-content-mapper": "^0.6.0",
+    "less-content-mapper": "^0.4.0",
+    "rolldown": "^1.0.0",
+    "sass-content-mapper": "^0.4.0"
+  }
+}
