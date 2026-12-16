@@ -75,12 +75,12 @@ jobs:
           path: changeset-publish-plan
       - id: extension
         run: |
-          publish=$(jq 'any(.plan[][]; .kind == "tag-only" and .name == "vscode-mdx")' changeset-publish-plan/publish-plan.json)
+          publish=$(jq 'any(.plan[][]; .kind == "tag-only" and .name == "vscode-css-modules-content-mapper")' changeset-publish-plan/publish-plan.json)
           echo "publish=$publish" >> "$GITHUB_OUTPUT"
       - if: steps.extension.outputs.publish == 'true'
         run: |
           mkdir -p "$RUNNER_TEMP/vscode-extension"
-          npx --workspace vscode-mdx vsce package --out "$RUNNER_TEMP/vscode-extension"
+          npx --workspace vscode-css-modules-content-mapper vsce package --out "$RUNNER_TEMP/vscode-extension"
       - if: steps.extension.outputs.publish == 'true'
         uses: actions/upload-artifact@v7
         with:
