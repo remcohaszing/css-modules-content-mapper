@@ -44,7 +44,7 @@ For instructions how to configure these content mappers in your project, look at
 
 ## Compatibility
 
-This projects requires Visual Studio Code 1.50.0 or greater and depends on the
+This projects requires Visual Studio Code 1.150.0 or greater and depends on the
 [TypeScript 7](https://marketplace.visualstudio.com/items?itemName=TypeScriptTeam.native-preview)
 extension.
 
