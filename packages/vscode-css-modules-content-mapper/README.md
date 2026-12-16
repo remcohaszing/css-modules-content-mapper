@@ -28,7 +28,8 @@ extension provides the following additional functionality:
 
 ## Installation
 
-Open the Visual Studio Code command palette using <kbd>Ctrl</kbd> + <kbd>P</kbd>, and enter:
+Open the Visual Studio Code command palette using <kbd>Ctrl</kbd> + <kbd>P</kbd>
+(<kbd>Command</kbd> + <kbd>P</kbd> on macOS), and enter:
 
 ```sh
 ext install remcohaszing.vscode-css-modules-content-mapper
