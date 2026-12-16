@@ -1,7 +1,7 @@
 import type { ExtensionAPI } from '@typescript/native/vscode'
 import type { Disposable, ExtensionContext } from 'vscode'
 
-import { extensions, version } from 'vscode'
+import { extensions } from 'vscode'
 
 // eslint-disable-next-line import-x/no-relative-packages
 import css from '../../css-modules-content-mapper/package.json'
@@ -55,7 +55,8 @@ export async function activate(context: ExtensionContext): Promise<undefined> {
         inferredProjectContribution: {
           manifest: {
             ...pkg.typescript.contentMapper,
-            name: version,
+            name: pkg.name,
+            version: pkg.version,
             cwd: extension.extensionUri,
             exec: [process.execPath, context.asAbsolutePath(`dist/${pkg.name}.js`)]
           }
