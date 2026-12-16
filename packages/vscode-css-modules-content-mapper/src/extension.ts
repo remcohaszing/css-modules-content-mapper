@@ -1,14 +1,13 @@
 import type { ExtensionAPI } from '@typescript/native/vscode'
 import type { Disposable, ExtensionContext } from 'vscode'
 
+// eslint-disable-next-line import-x/no-extraneous-dependencies
+import css from 'css-modules-content-mapper/package.json'
+// eslint-disable-next-line import-x/no-extraneous-dependencies
+import less from 'less-content-mapper/package.json'
+// eslint-disable-next-line import-x/no-extraneous-dependencies
+import sass from 'sass-content-mapper/package.json'
 import { extensions } from 'vscode'
-
-// eslint-disable-next-line import-x/no-relative-packages
-import css from '../../css-modules-content-mapper/package.json'
-// eslint-disable-next-line import-x/no-relative-packages
-import less from '../../less-content-mapper/package.json'
-// eslint-disable-next-line import-x/no-relative-packages
-import sass from '../../sass-content-mapper/package.json'
 
 /**
  * Activate the VSCode extension.

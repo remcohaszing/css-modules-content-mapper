@@ -27,8 +27,11 @@
     "types"
   ],
   "exports": {
-    "types": "./types/core.d.ts",
-    "default": "./lib/core.js"
+    ".": {
+      "types": "./types/core.d.ts",
+      "default": "./lib/core.js"
+    },
+    "./package.json": "./package.json"
   },
   "typescript": {
     "contentMapper": {
