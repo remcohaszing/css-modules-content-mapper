@@ -38,9 +38,11 @@ ext install remcohaszing.vscode-css-modules-content-mapper
 ## Configuration
 
 For instructions how to configure these content mappers in your project, look at
-[`css-modules-content-mapper`](../css-modules-content-mapper/README.md),
-[`less-content-mapper`](../less-content-mapper/README.md), or
-[`sass-content-mapper`](../sass-content-mapper/README.md) respectively.
+[`css-modules-content-mapper`](https://github.com/remcohaszing/css-modules-content-mapper/tree/main/packages/css-modules-content-mapper#readme),
+[`less-content-mapper`](https://github.com/remcohaszing/css-modules-content-mapper/tree/main/packages/less-content-mapper#readme),
+or
+[`sass-content-mapper`](https://github.com/remcohaszing/css-modules-content-mapper/tree/main/packages/sass-content-mapper#readme)
+respectively.
 
 ## Compatibility
 
