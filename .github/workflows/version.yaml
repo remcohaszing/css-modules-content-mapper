@@ -103,6 +103,11 @@ jobs:
           registry-url: https://registry.npmjs.org
       - run: npm ci
       - if: needs.pack.outputs.extension == 'true'
+        uses: actions/download-artifact@v8
+        with:
+          name: vscode-extension
+          path: vscode-extension
+      - if: needs.pack.outputs.extension == 'true'
         run: npx vsce publish --packagePath vscode-extension/*.vsix --skip-duplicate --oidc
       - uses: changesets/action/publish@v2
         with:
