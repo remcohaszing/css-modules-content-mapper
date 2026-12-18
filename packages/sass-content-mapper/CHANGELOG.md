@@ -1,5 +1,20 @@
 # sass-content-mapper
 
+## 1.0.0
+
+### Major Changes
+
+- [#33](https://github.com/remcohaszing/css-modules-content-mapper/pull/33) [`f00f263`](https://github.com/remcohaszing/css-modules-content-mapper/commit/f00f2638ce422c5a774dbb46461c5e7153fe546a) - Mark as stable.
+
+### Minor Changes
+
+- [#32](https://github.com/remcohaszing/css-modules-content-mapper/pull/32) [`6ebdd11`](https://github.com/remcohaszing/css-modules-content-mapper/commit/6ebdd11fe69cde05851eb881041a36ba8c2bafbd) - Support `sass` and `sass-embedded` v2.
+
+### Patch Changes
+
+- Updated dependencies \[[`f00f263`](https://github.com/remcohaszing/css-modules-content-mapper/commit/f00f2638ce422c5a774dbb46461c5e7153fe546a), [`7ab08a0`](https://github.com/remcohaszing/css-modules-content-mapper/commit/7ab08a0c3ece0d6cc47328a90e6d078e1c367d32)]:
+  - css-modules-content-mapper\@1.0.0
+
 ## 0.4.0
 
 ### Minor Changes

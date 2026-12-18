@@ -3,7 +3,7 @@
   "publisher": "remcohaszing",
   "displayName": "CSS Modules Content Mapper",
   "private": true,
-  "version": "0.0.0",
+  "version": "1.0.0",
   "description": "TypeScript content mapper support for CSS modules",
   "main": "./dist/extension.js",
   "categories": [
@@ -75,9 +75,9 @@
   "devDependencies": {
     "@types/node": "^26.0.0",
     "@types/vscode": "^1.0.0",
-    "css-modules-content-mapper": "^0.6.0",
-    "less-content-mapper": "^0.4.0",
+    "css-modules-content-mapper": "^1.0.0",
+    "less-content-mapper": "^1.0.0",
     "rolldown": "^1.0.0",
-    "sass-content-mapper": "^0.4.0"
+    "sass-content-mapper": "^1.0.0"
   }
 }
