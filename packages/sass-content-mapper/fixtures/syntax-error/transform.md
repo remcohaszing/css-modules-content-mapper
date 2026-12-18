@@ -9,4 +9,4 @@ export default styles
 
 ## Diagnostics
 
-- `24:0`: `expected "}".`
+- `21:1`: `unmatched "}".`

@@ -11,10 +11,14 @@ import { startMapper } from 'css-modules-content-mapper'
 import { indentedSyntax, scssSyntax } from './syntax.js'
 
 /**
+ * @typedef {typeof Sass} SassModule
+ */
+
+/**
  * @typedef LoadedSass
- * @property {typeof Sass} sass
+ * @property {SassModule} sass
  *   The Sass API.
- * @property {Pick<typeof Sass, 'compileString'>} compiler
+ * @property {Pick<SassModule, 'compileString'>} compiler
  *   The compiler to use.
  * @property {() => void} [dispose]
  *   Stop the compiler, if it runs in a separate process.
@@ -30,7 +34,7 @@ import { indentedSyntax, scssSyntax } from './syntax.js'
 async function loadSass() {
   try {
     // The types of `sass-embedded` are a copy of those of `sass`, but differ slightly.
-    const embedded = /** @type {typeof Sass} */ (
+    const embedded = /** @type {SassModule} */ (
       /** @type {unknown} */ (await import('sass-embedded'))
     )
     // `sass-embedded` runs Sass in a separate process. Starting one for every compilation is
