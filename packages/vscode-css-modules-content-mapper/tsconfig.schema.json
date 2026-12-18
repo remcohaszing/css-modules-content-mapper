@@ -1,0 +1,134 @@
+{
+  "$schema": "https://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "fileExtension": {
+      "type": "string",
+      "pattern": "\\.\\w+$"
+    },
+    "localsConvention": {
+      "enum": ["camelCase", "camelCaseOnly", "dashes", "dashesOnly", "all", "none"],
+      "markdownDescription": "Style of exported classnames, the keys in your json.",
+      "default": "none",
+      "markdownEnumDescriptions": [
+        "Class names will be camelized, the original class name will not to be removed from the locals",
+        "Class names will be camelized, the original class name will be removed from the locals",
+        "Only dashes in class names will be camelized",
+        "Dashes in class names will be camelized, the original class name will be removed from the locals",
+        "Emit the original class name plus the camelCase and dashes-camelCase variants",
+        "Emit only the original class name (equivalent to leaving `localsConvention` unset)"
+      ]
+    }
+  },
+  "properties": {
+    "contentMappers": {
+      "type": "array",
+      "items": {
+        "anyOf": [
+          {
+            "if": {
+              "required": ["package"],
+              "properties": {
+                "package": {
+                  "const": "css-modules-content-mapper",
+                  "markdownDescription": "A content mapper for [CSS module](https://github.com/css-modules/css-modules) files.\n\nFor more information, see https://github.com/remcohaszing/css-modules-content-mapper/tree/main/packages/css-modules-content-mapper."
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "extensions": {
+                  "type": "array",
+                  "markdownDescription": "Extensions to apply the content mapper to.",
+                  "default": [".module.css"],
+                  "items": {
+                    "anyOf": [
+                      { "$ref": "#/definitions/fileExtension" },
+                      { "enum": [".css", ".module.css"] }
+                    ]
+                  }
+                },
+                "options": {
+                  "type": "object",
+                  "properties": {
+                    "localsConvention": { "$ref": "#/definitions/localsConvention" }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "required": ["package"],
+              "properties": {
+                "package": {
+                  "const": "less-content-mapper",
+                  "markdownDescription": "A content mapper for [Less](https://lesscss.org) [CSS module](https://github.com/css-modules/css-modules) files.\n\nFor more information, see https://github.com/remcohaszing/css-modules-content-mapper/tree/main/packages/less-content-mapper."
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "extensions": {
+                  "type": "array",
+                  "markdownDescription": "Extensions to apply the content mapper to.",
+                  "default": [".module.less"],
+                  "items": {
+                    "anyOf": [
+                      { "$ref": "#/definitions/fileExtension" },
+                      { "enum": [".less", ".module.less"] }
+                    ]
+                  }
+                },
+                "options": {
+                  "type": "object",
+                  "properties": {
+                    "localsConvention": { "$ref": "#/definitions/localsConvention" }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "required": ["package"],
+              "properties": {
+                "package": {
+                  "const": "sass-content-mapper",
+                  "markdownDescription": "A content mapper for [Sass](https://sass-lang.com) [CSS module](https://github.com/css-modules/css-modules) files.\n\nFor more information, see https://github.com/remcohaszing/css-modules-content-mapper/tree/main/packages/sass-content-mapper."
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "extensions": {
+                  "type": "array",
+                  "markdownDescription": "Extensions to apply the content mapper to.",
+                  "default": [".module.sass", ".module.scss"],
+                  "items": {
+                    "anyOf": [
+                      { "$ref": "#/definitions/fileExtension" },
+                      { "enum": [".sass", ".module.sass", ".scss", ".module.scss"] }
+                    ]
+                  }
+                },
+                "options": {
+                  "type": "object",
+                  "properties": {
+                    "loadPaths": {
+                      "type": "array",
+                      "description": "Additional [load paths](https://sass-lang.com/documentation/js-api/interfaces/options/#loadPaths), relative to your `tsconfig.json`. The `node_modules` folder next to your `tsconfig.json` is always a load path, and [`pkg:` URLs](https://sass-lang.com/documentation/at-rules/use/#pkg-urls) are supported.",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "localsConvention": { "$ref": "#/definitions/localsConvention" }
+                  }
+                }
+              }
+            }
+          }
+        ]
+      }
+    }
+  }
+}

@@ -60,7 +60,8 @@
     "icon.png",
     "CHANGELOG.md",
     "LICENSE.md",
-    "README.md"
+    "README.md",
+    "tsconfig.schema.json"
   ],
   "vsce": {
     "dependencies": false
@@ -79,5 +80,19 @@
     "less-content-mapper": "^1.0.0",
     "rolldown": "^1.0.0",
     "sass-content-mapper": "^1.0.0"
+  },
+  "contributes": {
+    "jsonValidation": [
+      {
+        "fileMatch": [
+          "tsconfig.json",
+          "tsconfig.*.json",
+          "tsconfig-*.json",
+          "jsconfig.json",
+          "jsconfig.*.json"
+        ],
+        "url": "./tsconfig.schema.json"
+      }
+    ]
   }
 }
