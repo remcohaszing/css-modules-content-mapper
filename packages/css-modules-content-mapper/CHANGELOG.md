@@ -1,5 +1,11 @@
 # css-modules-content-mapper
 
+## 1.0.1
+
+### Patch Changes
+
+- [#34](https://github.com/remcohaszing/css-modules-content-mapper/pull/34) [`b6850d0`](https://github.com/remcohaszing/css-modules-content-mapper/commit/b6850d031c86e78b8b70e9c0bfd2df3b9fb23138) - Republish previous release, as that version number was unavailable on npm.
+
 ## 1.0.0
 
 ### Major Changes
