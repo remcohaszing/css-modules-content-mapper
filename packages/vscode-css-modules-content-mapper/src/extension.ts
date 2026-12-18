@@ -47,7 +47,7 @@ export async function activate(context: ExtensionContext): Promise<undefined> {
       return
     }
 
-    contentMapper = tsAPI.registerContentMappers(
+    contentMapper ||= tsAPI.registerContentMappers(
       context.extension.id,
       [css, less, sass].map((pkg) => ({
         extensions: pkg.typescript.contentMapper.extensions,
