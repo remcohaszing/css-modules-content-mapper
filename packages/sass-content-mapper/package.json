@@ -49,15 +49,16 @@
   "devDependencies": {
     "@types/node": "^26.0.0",
     "content-mapper-test-utils": "^0.0.2",
-    "sass": "1.71.1",
-    "sass-embedded": "1.71.1",
+    "sass-v1": "npm:sass@1.71.1",
+    "sass": "2.0.0",
+    "sass-embedded": "2.0.0",
     "snapshot-fixtures": "^1.0.0",
     "typescript": "^6.0.0",
     "vscode-jsonrpc": "^10.0.0"
   },
   "peerDependencies": {
-    "sass": "^1.71.1",
-    "sass-embedded": "^1.71.1"
+    "sass": "^1.71.1 || ^2.0.0",
+    "sass-embedded": "^1.71.1 || ^2.0.0"
   },
   "peerDependenciesMeta": {
     "sass": {

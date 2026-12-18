@@ -13,31 +13,34 @@ import pkg from '../package.json' with { type: 'json' }
 type ContentMapper = Awaited<ReturnType<typeof createContentMapper>>
 
 /**
- * Get Node.js arguments that make packages fail to resolve, as if they weren’t installed.
+ * Get Node.js arguments that change which packages imports resolve to.
  *
- * @param packages
- *   The package names to hide.
+ * @param redirects
+ *   A mapping of package names to the package to resolve instead. Use `null` to make a package fail
+ *   to resolve, as if it weren’t installed.
  * @returns
  *   The Node.js arguments.
  */
-function hidePackages(packages: string[]): string[] {
-  if (!packages.length) {
+function redirectPackages(redirects: Record<string, null | string>): string[] {
+  const entries = Object.entries(redirects)
+  if (!entries.length) {
     return []
   }
 
   const hook = `
     import { registerHooks } from 'node:module'
 
-    const hidden = new Set(${JSON.stringify(packages)})
+    const redirects = new Map(${JSON.stringify(entries)})
 
     registerHooks({
       resolve(specifier, context, nextResolve) {
-        if (hidden.has(specifier)) {
+        const target = redirects.has(specifier) ? redirects.get(specifier) : specifier
+        if (target === null) {
           throw Object.assign(new Error(\`Cannot find package '\${specifier}'\`), {
             code: 'ERR_MODULE_NOT_FOUND'
           })
         }
-        return nextResolve(specifier, context)
+        return nextResolve(target, context)
       }
     })
   `
@@ -48,16 +51,16 @@ function hidePackages(packages: string[]): string[] {
 /**
  * Start the Sass content mapper.
  *
- * @param hidden
- *   Packages to hide from the mapper, to test which Sass implementation it uses.
+ * @param redirects
+ *   Packages to redirect or hide, to control which Sass implementation the mapper uses.
  * @returns
  *   The content mapper.
  */
-function createSassContentMapper(hidden: string[]): Promise<ContentMapper> {
+function createSassContentMapper(redirects: Record<string, null | string>): Promise<ContentMapper> {
   const [command, ...args] = pkg.typescript.contentMapper.exec
   assert.ok(command)
   return createContentMapper(new URL('../package.json', import.meta.url), {
-    exec: [command, ...hidePackages(hidden), ...args]
+    exec: [command, ...redirectPackages(redirects), ...args]
   })
 }
 
@@ -85,17 +88,19 @@ function optionDiagnosticsToMarkdown(openProjectResult: OpenProjectResult): stri
   return `\n## Option diagnostics\n\n${items.join('\n')}\n`
 }
 
-// Both implementations must produce the same output.
-const sassEmbedded = await createSassContentMapper([])
-const sass = await createSassContentMapper(['sass-embedded'])
+// All implementations must produce the same output.
+const sassV1 = await createSassContentMapper({ 'sass-embedded': null, sass: 'sass-v1' })
+const sassEmbedded = await createSassContentMapper({ sass: null })
+const sass = await createSassContentMapper({ 'sass-embedded': null })
 
 after(() => {
+  sassV1.dispose()
   sassEmbedded.dispose()
   sass.dispose()
 })
 
 test('initialize', () => {
-  for (const contentMapper of [sassEmbedded, sass]) {
+  for (const contentMapper of [sassEmbedded, sass, sassV1]) {
     assert.deepEqual(contentMapper.initializeResult, {
       positionEncoding: 'utf-16',
       diagnosticSource: 'Sass'
@@ -129,6 +134,7 @@ testFixturesDirectory({
   directory: new URL('../fixtures', import.meta.url),
   write: false,
   tests: {
+    'sass-v1': { expected: 'transform.md', generate: createTransformTest(sassV1) },
     'sass-embedded': { expected: 'transform.md', generate: createTransformTest(sassEmbedded) },
     sass: { expected: 'transform.md', generate: createTransformTest(sass) }
   }
@@ -138,7 +144,7 @@ test('reports a diagnostic if neither sass-embedded nor sass is installed', asyn
   const messageText = "Either 'sass-embedded' or 'sass' must be installed."
   const fixture = new URL('../fixtures/nesting/', import.meta.url)
 
-  using contentMapper = await createSassContentMapper(['sass-embedded', 'sass'])
+  using contentMapper = await createSassContentMapper({ 'sass-embedded': null, sass: null })
   await using project = await contentMapper.openProject(fixture)
 
   assert.deepEqual(project.openProjectResult, {
