@@ -36,7 +36,7 @@
     "@changesets/changelog-github": "^2.0.0",
     "@changesets/cli": "^3.0.0",
     "@remcohaszing/eslint": "^14.0.0",
-    "@typescript/native": "npm:typescript@next",
+    "@typescript/native": "npm:typescript@7",
     "@vscode/vsce": "^4.0.0",
     "prettier": "^3.0.0",
     "remark-cli": "^12.0.0",
