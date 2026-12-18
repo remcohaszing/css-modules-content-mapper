@@ -6,7 +6,7 @@ A [Visual Studio Code](https://code.visualstudio.com) extension that provides
 [TypeScript](https://www.typescriptlang.org) content mapper support for
 [CSS modules](https://github.com/css-modules/css-modules).
 
-![A screenshot of Visual Studio Code. TypeScript file imports names from a CSS file. There are an autocompletion window and hover information about a CSS class inside of the TypeScript file.](https://github.com/remcohaszing/css-modules-content-mapper/tree/main/assets/screenshot.png)
+![A screenshot of Visual Studio Code. TypeScript file imports names from a CSS file. There are an autocompletion window and hover information about a CSS class inside of the TypeScript file.](https://raw.githubusercontent.com/remcohaszing/css-modules-content-mapper/refs/heads/main/assets/screenshot.png)
 
 ## Table of Contents
 
@@ -20,9 +20,9 @@ A [Visual Studio Code](https://code.visualstudio.com) extension that provides
 ## Introduction
 
 This extension provides [CSS module](https://github.com/css-modules/css-modules) support for
-[TypeScript](https://www.typescriptlang.org/) 7.1 or greater. For example, it provides hover
-information in JavaScript files, hover information, and completions. The supported file formats are
-[CSS](https://developer.mozilla.org/docs/Web/CSS) (via
+[TypeScript](https://www.typescriptlang.org/) 7.1 or greater. For example, it provides type
+checking, hover information, and completions in JavaScript and TypeScript files. The supported file
+formats are [CSS](https://developer.mozilla.org/docs/Web/CSS) (via
 [`css-modules-content-mapper`](https://github.com/remcohaszing/css-modules-content-mapper/tree/main/packages/css-modules-content-mapper#readme)),
 [Less](https://lesscss.org) (via
 [`less-content-mapper`](https://github.com/remcohaszing/css-modules-content-mapper/tree/main/packages/less-content-mapper#readme))
@@ -38,18 +38,23 @@ extension augments them with the following additional functionality:
 
 ## Installation
 
-Open the Visual Studio Code command palette using <kbd>Ctrl</kbd> + <kbd>P</kbd>
-(<kbd>Command</kbd> + <kbd>P</kbd> on macOS), and enter:
+In Visual Studio Code, open Quick Open using <kbd>Ctrl</kbd> + <kbd>P</kbd> (<kbd>Command</kbd> +
+<kbd>P</kbd> on macOS), and enter:
 
 ```sh
 ext install remcohaszing.vscode-css-modules-content-mapper
 ```
 
+This also installs the
+[TypeScript 7](https://marketplace.visualstudio.com/items?itemName=TypeScriptTeam.native-preview)
+extension. To enable it, run _“TypeScript: Enable TypeScript 7”_ from the Command Palette. You need
+to trust the workspace and allow content mappers to run.
+
 ## Configuration
 
 This extension has no configuration options.
 
-For instructions how to configure these content mappers in your project, look at
+For instructions on how to configure these content mappers in your project, look at
 [`css-modules-content-mapper`](https://github.com/remcohaszing/css-modules-content-mapper/tree/main/packages/css-modules-content-mapper#readme),
 [`less-content-mapper`](https://github.com/remcohaszing/css-modules-content-mapper/tree/main/packages/less-content-mapper#readme),
 or
@@ -58,7 +63,7 @@ respectively.
 
 ## Compatibility
 
-This projects requires Visual Studio Code 1.150.0 or greater and depends on the
+This project requires Visual Studio Code 1.150.0 or greater and depends on the
 [TypeScript 7](https://marketplace.visualstudio.com/items?itemName=TypeScriptTeam.native-preview)
 extension.
 

@@ -118,6 +118,11 @@ server. This doesn’t affect `tsc`, which always compiles every file from scrat
 If a file can’t be compiled, for example while you are typing, the types from the last successful
 compile are kept.
 
+In Visual Studio Code, install the
+[TypeScript 7](https://marketplace.visualstudio.com/items?itemName=TypeScriptTeam.native-preview)
+extension and run _“TypeScript: Enable TypeScript 7”_ from the Command Palette. You need to trust
+the workspace and allow content mappers to run.
+
 ## Options
 
 - `localsConvention` (`'camelCase' | 'camelCaseOnly' | 'dashes' | 'dashesOnly' | 'all' | 'none'`):
