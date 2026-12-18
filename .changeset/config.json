@@ -8,5 +8,6 @@
       "repo": "remcohaszing/css-modules-content-mapper"
     }
   ],
+  "privatePackages": true,
   "stagedPublishing": true
 }

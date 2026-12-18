@@ -1,0 +1,26 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "type": "shell",
+      "command": "npm",
+      "args": [
+        "--workspace",
+        "vscode-css-modules-content-mapper",
+        "run",
+        "vscode:prepublish",
+        "--",
+        "--sourcemap"
+      ],
+      "label": "build",
+      "presentation": {
+        "clear": true,
+        "echo": true
+      },
+      "group": {
+        "kind": "build",
+        "isDefault": true
+      }
+    }
+  ]
+}

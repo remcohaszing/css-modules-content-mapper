@@ -5,6 +5,8 @@
 The monorepo for [TypeScript](https://www.typescriptlang.org) content mappers related to
 [CSS modules](https://github.com/css-modules/css-modules).
 
+![A screenshot of Visual Studio Code. TypeScript file imports names from a CSS file. There are an autocompletion window and hover information about a CSS class inside of the TypeScript file.](assets/screenshot.png)
+
 ## Table of Contents
 
 - [Packages](#packages)

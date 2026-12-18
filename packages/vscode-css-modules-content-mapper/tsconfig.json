@@ -1,0 +1,11 @@
+{
+  "exclude": ["dist"],
+  "compilerOptions": {
+    "module": "preserve",
+    "noEmit": true,
+    "lib": ["esnext"],
+    "target": "esnext",
+    "types": ["node"],
+    "verbatimModuleSyntax": true
+  }
+}
