@@ -103,6 +103,11 @@ while you are typing.
 - Like TypeScript values, CSS exports can be documented with JSDoc comments (`/**  */`). In an
   `:export` block, each key is documented separately.
 
+In Visual Studio Code, install the
+[TypeScript 7](https://marketplace.visualstudio.com/items?itemName=TypeScriptTeam.native-preview)
+extension and run _“TypeScript: Enable TypeScript 7”_ from the Command Palette. You need to trust
+the workspace and allow content mappers to run.
+
 ## Options
 
 - `localsConvention` (`'camelCase' | 'camelCaseOnly' | 'dashes' | 'dashesOnly' | 'all' | 'none'`):
@@ -120,7 +125,7 @@ For [Less](https://lesscss.org), use
 
 ## Compatibility
 
-This projects works with TypeScript 7.1 or greater and requires Node.js 22 or greater.
+This project works with TypeScript 7.1 or greater and requires Node.js 22 or greater.
 
 ## Security
 
